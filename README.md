@@ -35,6 +35,10 @@ Example collaborative tasks include:
 
 ---
 
+## How it fits together
+
+![System diagram](docs/media/system.svg)
+
 ## Core Concepts
 
 This project bridges:
