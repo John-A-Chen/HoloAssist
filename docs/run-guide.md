@@ -53,21 +53,23 @@ The launcher sources ROS Humble + `ros2_ws/install/setup.bash`, then runs `launc
 
 ### Modes
 
-#### Fake hardware (no robot)
+Camera tracking, MoveIt and the dashboard all start by default. Use the `--no-...` flags to leave parts out.
+
+#### Fake hardware (no robot), everything on
 ```bash
 ./scripts/launch.sh
 ```
 
 #### Real robot, teleop only
 ```bash
-./scripts/launch.sh --robot-ip 192.168.0.194
+./scripts/launch.sh --robot-ip 192.168.0.194 --no-perception --no-moveit
 ```
 - Switches to `forward_velocity_controller` + `finger_width_controller` for velocity teleop
 - On teach pendant: load and run **External Control**
 
 #### Real robot + perception
 ```bash
-./scripts/launch.sh --robot-ip 192.168.0.194 --perception
+./scripts/launch.sh --robot-ip 192.168.0.194 --no-moveit
 ```
 - Camera auto-detected: RealSense → Logitech Brio → generic webcam → sim fallback
 - Reads `~/.ros2/easy_handeye2/calibrations/holoassist_calibration.calib` and publishes static TF
@@ -76,7 +78,7 @@ The launcher sources ROS Humble + `ros2_ws/install/setup.bash`, then runs `launc
 
 #### Real robot + perception + MoveIt autonomous sorting
 ```bash
-./scripts/launch.sh --robot-ip 192.168.0.194 --perception --moveit
+./scripts/launch.sh --robot-ip 192.168.0.194
 ```
 - Keeps `scaled_joint_trajectory_controller` active (MoveIt's default)
 - Starts `full_holoassist_hardware.launch.py` with staggered timer:
@@ -88,7 +90,7 @@ The launcher sources ROS Humble + `ros2_ws/install/setup.bash`, then runs `launc
 
 #### Fake hardware + perception (sim fallback)
 ```bash
-./scripts/launch.sh --perception
+./scripts/launch.sh --no-moveit
 ```
 - No camera found → starts `holoassist_perception sim_april_cube_perception.launch.py`
 
@@ -97,11 +99,11 @@ The launcher sources ROS Humble + `ros2_ws/install/setup.bash`, then runs `launc
 | Flag | Effect |
 |---|---|
 | `--robot-ip <IP>` | Real robot mode; omit for fake hardware |
-| `--perception` | Start camera + AprilTag + cube pose pipeline |
-| `--moveit` | Start MoveIt pick/place stack |
+| `--no-perception` | Leave out the camera, AprilTag and cube pose pipeline |
+| `--no-moveit` | Leave out the MoveIt pick/place stack |
 | `--fake-gripper` | Real UR arm + fake OnRobot gripper |
 | `--no-rviz` | Suppress all RViz windows |
-| `--dashboard` | Open E-stop dashboard alongside launcher |
+| `--no-dashboard` | Do not open the E-stop dashboard |
 | `--dashboard-fullscreen` | Open dashboard fullscreen |
 | `--verbose` | Print all subprocess logs to terminal |
 
@@ -142,7 +144,7 @@ In normal mode, also starts `dashboard/bridge_server.py` on port **9090** (WebSo
 
 ## 4. Unity Cube Relay (topic_tools)
 
-After `scripts/launch.sh --perception`, perception publishes to `/holoassist/perception/april_cube_N_pose`. Unity reads `/holoassist/unity/cube_N_pose`. Run this relay to bridge them:
+With perception running, it publishes to `/holoassist/perception/april_cube_N_pose`. Unity reads `/holoassist/unity/cube_N_pose`. Run this relay to bridge them:
 
 ```bash
 for n in 1 2 3 4; do
@@ -152,13 +154,13 @@ for n in 1 2 3 4; do
 done
 ```
 
-> **Note:** This relay is only needed if you are not using `--moveit` mode (which starts the full `holoassist_perception` stack that already includes the adapter). For standalone perception + Unity visualisation without MoveIt, run the relay above.
+> **Note:** This relay is only needed if you used `--no-moveit` (MoveIt mode starts the full `holoassist_perception` stack that already includes the adapter). For standalone perception + Unity visualisation without MoveIt, run the relay above.
 
 ---
 
 ## 5. MoveIt Pick-and-Place Service
 
-Once `--moveit` is running, trigger a pick with:
+Once MoveIt is running, trigger a pick with:
 
 ```bash
 ros2 service call /holoassist/pick_cube_to_bin \
@@ -186,7 +188,7 @@ ros2 topic echo /pick_place/status
 
 ## 6. Expected Startup Checklist
 
-After `./scripts/launch.sh --robot-ip 192.168.0.194 --perception`:
+After `./scripts/launch.sh --robot-ip 192.168.0.194 --no-moveit`:
 
 - [ ] UR driver active: `ros2 control list_controllers` shows `joint_state_broadcaster [active]`
 - [ ] Controller switched: `forward_velocity_controller [active]`

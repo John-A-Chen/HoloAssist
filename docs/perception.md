@@ -1,8 +1,8 @@
 # Perception — Reference
 
 **Package:** `holoassist_perception`  
-**Entrypoint (real camera):** `./scripts/launch.sh --perception`  
-**Entrypoint (sim):** `./scripts/launch.sh --perception` with no camera connected
+**Entrypoint (real camera):** `./scripts/launch.sh --no-moveit`  
+**Entrypoint (sim):** `./scripts/launch.sh --no-moveit` with no camera connected
 
 ---
 

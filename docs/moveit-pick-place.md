@@ -1,7 +1,7 @@
 # MoveIt Pick-and-Place — Reference
 
 **Package:** `holoassist_movement`  
-**Entrypoint:** `./scripts/launch.sh --robot-ip <IP> --perception --moveit`
+**Entrypoint:** `./scripts/launch.sh --robot-ip <IP>`
 
 ---
 
@@ -120,7 +120,7 @@ ros2 topic pub --once /holoassist/movement/target_pose \
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Service returns `success: false` immediately | No cube pose on topic | Check `--perception` is running, cube visible |
+| Service returns `success: false` immediately | No cube pose on topic | Check perception is running, cube visible |
 | State stuck at PLANNING | Goal unreachable or in collision | Open RViz, inspect planning scene; increase `pose_goal_planning_time` |
 | Robot plans but doesn't move | Controller inactive or UR program not running | `ros2 control list_controllers`; check teach pendant |
 | Gripper closes but cube falls | Grasp too high or `close_width` too loose | Reduce `grasp_z_absolute`; check cube pose accuracy |

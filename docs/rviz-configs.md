@@ -8,7 +8,7 @@ Two RViz configs are used depending on launch mode.
 
 ## 1. Perception RViz (primary)
 **File:** `ros2_ws/src/HoloAssist_Perception/rviz/holoassist_full.rviz`  
-**Used when:** `--perception` flag (with or without `--moveit`)
+**Used when:** perception is on (with or without MoveIt)
 
 **Fixed frame:** `base`
 
@@ -38,7 +38,7 @@ world
 
 ## 2. Robot / MoveIt RViz
 **File:** `ros2_ws/install/holoassist_movement/share/holoassist_movement/rviz/view_robot.rviz`  
-**Used when:** `--moveit` only (no `--perception`), or driver-only
+**Used when:** `--no-perception`, or driver-only
 
 Robot model display. Does **not** include the MoveIt MotionPlanning panel (that plugin is commented out in `holoassist_full.rviz` as of 2026-05-29 to speed up startup).
 
@@ -50,10 +50,10 @@ Robot model display. Does **not** include the MoveIt MotionPlanning panel (that 
 
 | Flags | RViz owner | Config used |
 |---|---|---|
-| Neither `--moveit` nor `--perception` | UR driver | `view_robot.rviz` |
-| `--perception` only | Perception launch | `depth_tracker_visualization.rviz` |
-| `--moveit` only | MoveIt launch | `view_robot.rviz` |
-| Both `--perception` and `--moveit` | Perception launch | `depth_tracker_visualization.rviz` |
+| `--no-perception --no-moveit` | UR driver | `view_robot.rviz` |
+| `--no-moveit` | Perception launch | `depth_tracker_visualization.rviz` |
+| `--no-perception` | MoveIt launch | `view_robot.rviz` |
+| No flags (both on) | Perception launch | `depth_tracker_visualization.rviz` |
 
 Only one RViz window opens regardless of flags.
 

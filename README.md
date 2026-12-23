@@ -1,202 +1,62 @@
-# HoloAssist  
-## XR-Based Human–Robot Collaboration Framework
+# HoloAssist
 
-HoloAssist is a real-time Extended Reality (XR) teleoperation and collaboration framework that integrates immersive spatial interfaces with a physical collaborative robot.
+See and control a real UR3e robot arm from a Meta Quest headset. A camera tracks tagged cubes, and the arm can pick them up on its own or under your control. It was a team project for Robotics Studio 2 at UTS.
 
-The system enables intuitive human–robot collaboration by combining:
-
-- XR visual overlays  
-- Real-time robot control  
-- RGB-D perception  
-- Dynamic safety constraints  
-- Point cloud workspace modelling  
-
-The project explores how immersive spatial interfaces can improve safety, flexibility, and usability in human–robot interaction (HRI).
-
----
- 
-## Project Overview
-
-HoloAssist integrates a Meta Quest 2/3 headset with a collaborative robot system to enable:
-
-- Real-time teleoperation via XR controllers  
-- Freeform end-effector control  
-- Visualisation of robot trajectories in 3D space  
-- Live RGB-D point cloud mapping  
-- Dynamic no-go zones based on workspace perception  
-- Human-in-the-loop assistance for real-world tasks  
-
-Example collaborative tasks include:
-
-- Assisting with screw driving  
-- Passing tools  
-- Holding components in place  
-- Semi-autonomous task execution with supervision  
-
----
-
-## How it fits together
+**[Project website](https://john-a-chen.github.io/HoloAssist/)** · **[My write-up](https://john-a-chen.github.io/projects/holoassist.html)** · **[Full run guide](docs/run-guide.md)**
 
 ![System diagram](docs/media/system.svg)
 
-## Core Concepts
+Unity runs the headset, ROS 2 runs the robot, and a dashboard shows what is going on for everyone without a headset.
 
-This project bridges:
+## Try it without a robot
 
-- Human–Robot Collaboration (HRC)  
-- Visual Servoing  
-- Reactive Control  
-- XR-based Teleoperation  
-- Point Cloud Processing  
-- Spatial Interface Design  
+You need Ubuntu 22.04 with ROS 2 Humble. The full package list is in [docs/depend.md](docs/depend.md).
 
-We operate under both:
-
-- **Sense–Act–Repeat** (reactive control)  
-- **Sense–Think–Act** (planned trajectories)  
-
----
-
-## System Architecture
-
-### Subsystems
-
-### XR Interface (Meta Quest 2/3)
-
-- Controller input capture  
-- Spatial pose tracking  
-- Virtual robot visualisation  
-- Trajectory overlays  
-- No-go zone visualisation  
-
-### Perception Layer
-
-- RGB-D camera  
-- Point cloud generation  
-- Object detection and segmentation  
-- Dynamic obstacle detection  
-
-### Planning Layer
-
-- Trajectory generation  
-- Collision checking  
-- Workspace constraint updates  
-- Dynamic no-go zone enforcement  
-
-### Control Layer
-
-- Cartesian velocity control  
-- Joint trajectory execution  
-- Safety-limited teleoperation  
-- Hybrid freeform and constrained motion  
-
-### Robot Hardware
-
-- Collaborative robot arm  
-- End-effector tooling  
-- Safety sensors  
-
----
-
-## Teleoperation Modes
-
-### 1. Freeform Mode
-
-Direct end-effector velocity control via XR controllers.
-
-Used for:
-
-- Manual manipulation  
-- Fine alignment  
-- Rapid prototyping  
-- Demonstration tasks  
-
-### 2. Assisted Mode
-
-Operator defines intent while the system enforces constraints.
-
-Includes:
-
-- Dynamic no-go zones  
-- Trajectory smoothing  
-- Collision avoidance  
-- Velocity limits  
-
-### 3. Training Mode
-
-XR-based teleoperation demonstrations used to:
-
-- Record trajectories  
-- Generate replayable motion sequences  
-- Compare manual vs planned performance  
-
----
-
-## Perception
-
-The system uses an RGB-D camera to:
-
-- Generate live point clouds  
-- Detect obstacles  
-- Identify workspace geometry  
-- Update dynamic collision maps  
-
-Point cloud data is visualised in XR to enhance spatial awareness and improve operator decision-making.
-
----
-
-## Safety Features
-
-- Dynamic no-go zones  
-- Velocity limiting  
-- Workspace boundary enforcement  
-- Human proximity awareness  
-- Visual overlays for collision risk  
-
-Safety is prioritised for real-world collaborative deployment.
-
----
-
-## Hardware
-
-- Meta Quest 2 / Meta Quest 3  
-- RGB-D camera  
-- Collaborative robot arm  
-- XR controllers  
-
----
-
-## Research Objectives
-
-- Evaluate usability of XR for teleoperation  
-- Compare reactive versus planned control strategies  
-- Analyse safety improvements using dynamic spatial overlays  
-- Investigate human-in-the-loop robotic collaboration  
-
----
-
-## Repository Structure
-
+```bash
+git clone --recursive https://github.com/John-A-Chen/HoloAssist.git
+cd HoloAssist/ros2_ws
+source /opt/ros/humble/setup.bash
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+cd ..
+./scripts/launch.sh
 ```
 
-holoassist/
-│
-├── xr_interface/
-├── perception/
-├── planning/
-├── control/
-├── robot_bringup/
-├── docs/
-└── experiments/
+`--recursive` matters: without it the gripper driver will not build. With no robot address, the launcher uses a fake robot. With no camera, it uses simulated cubes.
 
+## Use the real robot
+
+1. Mount the camera, then calibrate it once: `./scripts/calibrate.sh --robot-ip <robot address>`
+2. Load and run **External Control** on the robot's teach pendant.
+3. Start everything: `./scripts/launch.sh --robot-ip <robot address>`
+
+The launcher starts the camera tracking, motion planning and dashboard by default. Turn parts off with `--no-perception`, `--no-moveit`, `--no-rviz` or `--no-dashboard`.
+
+**This moves a real arm.** Keep people clear and a hand on the physical E-stop. The dashboard's stop button is not a safety device.
+
+## Use the headset
+
+Open `Unity/My project` in Unity 6000.3.9f1. Set the ROS IP to the address the launcher prints, use port 10000, and press Play. The headset and computer must be on the same network.
+
+## Where things are
+
+```text
+Unity/         headset app
+ros2_ws/       ROS 2 packages: camera tracking, motion and robot drivers
+scripts/       launch and calibration
+dashboard/     monitoring and stop button
+calibration/   calibration nodes
+docs/          guides
+ThirdParty/    other people's Unity packages
 ```
 
----
+## More detail
 
-## Future Extensions
+- [Run guide](docs/run-guide.md): every mode, a start-up checklist and test commands
+- [Camera tracking](docs/perception.md)
+- [Pick and place](docs/moveit-pick-place.md)
+- [Changes to the robot driver](docs/ur_onrobot_ros2_local_patches.md): needed only for `--fake-gripper`
 
-- Force feedback integration  
-- Hybrid force-motion control  
-- Multi-robot XR coordination  
-- AI-assisted intent prediction  
-- Learning from Demonstration  
+## License
+
+See [LICENSE](LICENSE).
